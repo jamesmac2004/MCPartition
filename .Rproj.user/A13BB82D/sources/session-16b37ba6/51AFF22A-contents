@@ -1,0 +1,2 @@
+useDynLib(MCPartition, .registration = TRUE)
+exportPattern("^[[:alpha:]]+")

@@ -1,0 +1,28 @@
+devtools::load_all()       # reloads package
+library(MCPartition)
+
+
+# 1D
+f1 <- function(x) cos(x)
+partition_function(f1, lower = 0, upper = 10*pi)
+
+# 2D with separate args
+f2 <- function(x, y) sin(x) * cos(y)
+partition_function(f2, lower = c(0,0), upper = c(2*pi, 2*pi))
+
+# 3D test: peaks along x, y, z
+f3 <- function(x, y, z) {
+  sin(x) * cos(y) + exp(-((z-1)^2))
+}
+
+res3 <- partition_function(f3, lower = c(0, 0, 0), upper = c(2*pi, 2*pi, 2))
+print(res3)
+
+# 4D test: more complex function
+f4 <- function(w, x, y, z) {
+  sin(w) * cos(x) + sin(y) * cos(z)
+}
+
+res4 <- partition_function(f4, lower = c(0, 0, 0, 0), upper = c(2*pi, 2*pi, 2*pi, 2*pi))
+print(res4)
+

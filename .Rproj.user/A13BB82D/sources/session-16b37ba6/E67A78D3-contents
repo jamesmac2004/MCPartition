@@ -1,0 +1,3 @@
+f <- function(x) cos(x)
+res <- partition_function(f, lower = 0, upper = 2*pi)
+str(res)

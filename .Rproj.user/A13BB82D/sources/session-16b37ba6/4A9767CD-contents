@@ -1,0 +1,15 @@
+Package: MCPartition
+Type: Package
+Title: Partition Functions for Stratified Monte Carlo Integration
+Version: 0.1.0
+Author: James MacDonald [aut, cre]
+Maintainer: James MacDonald <yourself@somewhere.net>
+Description: Provides functions for automatically partitioning domains of
+    arbitrary functions in 1D or higher dimensions. Useful for variance
+    reduction in Monte Carlo integration by identifying local maxima and
+    troughs.
+Encoding: UTF-8
+RoxygenNote: 7.3.1
+LinkingTo: Rcpp
+Imports: Rcpp
+License: MIT + file LICENSE

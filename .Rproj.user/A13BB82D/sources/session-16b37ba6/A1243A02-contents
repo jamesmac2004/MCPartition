@@ -1,0 +1,21 @@
+#' Automatic Partitioning Wrapper for Monte Carlo Integration
+#'
+#' Finds important partitions of a function's domain automatically.
+#'
+#' @param f Function to analyze. Should accept a numeric vector of length `dim`.
+#' @param lower Numeric vector of lower bounds.
+#' @param upper Numeric vector of upper bounds.
+#' @return A list of partitions. Each element has:
+#'   - lower: lower bound of partition
+#'   - upper: upper bound of partition
+#'   - center: central point of partition
+#'   - max_value: function value at center
+#' @export
+partition_function <- function(f, lower, upper) {
+  n_args <- length(formals(f))
+  if(length(lower) != n_args) stop("Length of 'lower' must match number of function arguments")
+  if(length(upper) != n_args) stop("Length of 'upper' must match number of function arguments")
+
+  partitions <- auto_partition(f, lower, upper)
+  return(partitions)
+}

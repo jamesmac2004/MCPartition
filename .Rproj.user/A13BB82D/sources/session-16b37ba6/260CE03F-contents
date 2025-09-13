@@ -1,0 +1,89 @@
+#include <Rcpp.h>
+using namespace Rcpp;
+
+// [[Rcpp::export]]
+List partition_max(Function f, NumericVector lower, NumericVector upper,
+                   IntegerVector n_per_dim) {
+
+  int dim = lower.size();
+  if (upper.size() != dim || n_per_dim.size() != dim)
+    stop("lower, upper, and n_per_dim must have the same length");
+
+  // Compute step sizes
+  NumericVector steps(dim);
+  for (int d = 0; d < dim; d++) {
+    if (n_per_dim[d] < 1) stop("n_per_dim must be >= 1");
+    steps[d] = (upper[d] - lower[d]) / n_per_dim[d];
+  }
+
+  // Total number of partitions
+  int n_partitions = 1;
+  for (int d = 0; d < dim; d++) n_partitions *= n_per_dim[d];
+
+  List partition_lowers(n_partitions);
+  List partition_uppers(n_partitions);
+  NumericVector partition_max_values(n_partitions);
+
+  // Recursive function to generate partition indices
+  std::function<void(IntegerVector&, int, int&)> recurse;
+  recurse = [&](IntegerVector idx, int depth, int &count) {
+    if (depth == dim) {
+      // Compute lower/upper for this partition
+      NumericVector part_lower(dim), part_upper(dim);
+      for (int d = 0; d < dim; d++) {
+        part_lower[d] = lower[d] + idx[d] * steps[d];
+        part_upper[d] = lower[d] + (idx[d] + 1) * steps[d];
+      }
+
+      // Evaluate function on a small grid inside this partition
+      int samples_per_dim = 5; // can adjust for accuracy
+      int total_samples = pow(samples_per_dim, dim);
+      NumericVector sample_values(total_samples);
+
+      for (int s = 0; s < total_samples; s++) {
+        IntegerVector coords(dim);
+        int tmp = s;
+        for (int d = dim - 1; d >= 0; d--) {
+          coords[d] = tmp % samples_per_dim;
+          tmp /= samples_per_dim;
+        }
+        NumericVector x(dim);
+        for (int d = 0; d < dim; d++) {
+          x[d] = part_lower[d] + (coords[d] + 0.5) * steps[d] / samples_per_dim;
+        }
+        // Evaluate function
+        if (dim == 1) sample_values[s] = as<double>(f(x[0]));
+        else if (dim == 2) sample_values[s] = as<double>(f(x[0], x[1]));
+        else if (dim == 3) sample_values[s] = as<double>(f(x[0], x[1], x[2]));
+        else {
+          List args(dim);
+          for (int d = 0; d < dim; d++) args[d] = x[d];
+          sample_values[s] = as<double>(Rcpp::Language(f, args).eval());
+        }
+      }
+
+      partition_lowers[count] = part_lower;
+      partition_uppers[count] = part_upper;
+      partition_max_values[count] = max(sample_values);
+
+      count++;
+      return;
+    }
+
+    for (int i = 0; i < n_per_dim[depth]; i++) {
+      idx[depth] = i;
+      recurse(idx, depth + 1, count);
+    }
+  };
+
+  IntegerVector idx(dim);
+  int count = 0;
+  recurse(idx, 0, count);
+
+  return List::create(
+    _["lower"] = partition_lowers,
+    _["upper"] = partition_uppers,
+    _["max_value"] = partition_max_values
+  );
+}
+

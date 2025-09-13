@@ -1,0 +1,4 @@
+useDynLib(MCPartition, .registration = TRUE)
+exportPattern("^[[:alpha:]]+")
+importFrom(Rcpp, evalCpp)
+useDynLib(MCPartition, .registration = TRUE)

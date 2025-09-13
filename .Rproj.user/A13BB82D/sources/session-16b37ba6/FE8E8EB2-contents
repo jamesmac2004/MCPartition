@@ -1,0 +1,39 @@
+#' Wrapper to print function code before Monte Carlo integration
+#'
+#' @param f Function to integrate
+#' @param lower Lower bound
+#' @param upper Upper bound
+#' @param n_samples Number of samples
+#'
+#' @return Result from monte_carlo_integrate
+#' @export
+#'
+montecarlo_integrate <- function(f, lower, upper, n_samples, dim = NULL) {
+  stopifnot(is.function(f))
+  stopifnot(is.numeric(lower))
+  stopifnot(is.numeric(upper))
+  stopifnot(is.numeric(n_samples))
+  stopifnot(n_samples < 2147483648)
+
+  if (is.null(dim)) dim <- max(length(lower), length(upper))
+  if (length(lower) == 1) lower <- rep(lower, dim)
+  if (length(upper) == 1) upper <- rep(upper, dim)
+
+  stopifnot(length(lower) == dim, length(upper) == dim)
+
+  f_vec <- function(v) {
+    args <- as.list(v)
+    if (length(formals(f)) > 1) {
+      do.call(f, args)
+    } else {
+      f(v)
+    }
+  }
+
+  montecarlo_integrate(f_vec, lower, upper, n_samples, dim)
+}
+
+
+
+
+
